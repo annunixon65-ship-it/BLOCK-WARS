@@ -1,6 +1,7 @@
 'use strict';
 /* BLOCK WARS: REW - authoritative game server */
 const path = require('path');
+console.log("SERVER FILE STARTED");
 const http = require('http');
 const crypto = require('crypto');
 const express = require('express');
