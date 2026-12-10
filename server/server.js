@@ -16,7 +16,14 @@ const C = {
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { pingInterval: 5000, pingTimeout: 8000 });
+const io = new Server(server, {
+  pingInterval: 5000,
+  pingTimeout: 8000,
+  cors: {
+    origin: "https://www.crazygames.com",
+    methods: ["GET", "POST"]
+  }
+});
 app.use('/shared', express.static(path.join(__dirname, '../shared')));
 app.use('/vendor/three', express.static(path.join(__dirname, '../node_modules/three/build')));
 app.use(express.static(path.join(__dirname, '../public')));
