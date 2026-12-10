@@ -1,7 +1,9 @@
 import { Game } from './game.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const socket = io();
+const socket = io("https://block-wars-ogcj.onrender.com", {
+  transports: ["websocket", "polling"]
+});
 const game = new Game($('#gl'), socket);
 const S = { pid: localStorage.bwPid || null, name: localStorage.bwName || '', room: null, rooms: [], joinTarget: null };
 
