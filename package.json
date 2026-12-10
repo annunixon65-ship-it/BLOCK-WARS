@@ -1,0 +1,16 @@
+{
+  "name": "block-wars-rew",
+  "version": "1.0.0",
+  "description": "BLOCK WARS: REW - online voxel team deathmatch FPS (Three.js + Node.js + Socket.IO)",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5",
+    "three": "0.160.0"
+  }
+}

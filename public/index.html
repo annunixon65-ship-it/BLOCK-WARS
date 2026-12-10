@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLOCK WARS: REW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js"}}</script>
+</head>
+<body data-screen="menu">
+<canvas id="gl"></canvas>
+<div id="net">Connection lost. Reconnecting...</div>
+<div id="toasts"></div>
+
+<main id="app">
+  <!-- MAIN MENU -->
+  <section id="menu" class="screen active">
+    <div class="menu-grid">
+      <div class="hero">
+        <h1 class="logo"><span class="lb">BLOCK</span><span class="lr">WARS</span></h1>
+        <p class="tag"><b>REW</b> Close-quarters voxel arena. 4v4 or 6v6, five rounds, no respawns.</p>
+        <div class="menu-actions">
+          <button class="btn primary big" id="btn-create">CREATE ROOM</button>
+          <button class="btn big" id="btn-join">JOIN ROOM</button>
+        </div>
+        <p class="hint"><span id="open-rooms">0</span> rooms open right now</p>
+      </div>
+      <aside class="side">
+        <div class="panel profile">
+          <div class="avatar" id="avatar">P</div>
+          <label for="name">Player name</label>
+          <input id="name" maxlength="16" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="panel controls">
+          <h3>Controls</h3>
+          <dl>
+            <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move</dd>
+            <dt><kbd>Mouse</kbd></dt><dd>Aim</dd>
+            <dt><kbd>Left click</kbd></dt><dd>Fire</dd>
+            <dt><kbd>R</kbd></dt><dd>Reload</dd>
+            <dt><kbd>Shift</kbd></dt><dd>Sprint</dd>
+            <dt><kbd>Space</kbd></dt><dd>Jump</dd>
+            <dt><kbd>Tab</kbd></dt><dd>Scoreboard</dd>
+            <dt><kbd>Esc</kbd></dt><dd>Pause</dd>
+          </dl>
+          <p class="touch-note">Playing needs a keyboard and mouse.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ROOM BROWSER -->
+  <section id="browser" class="screen">
+    <div class="page">
+      <header class="page-head">
+        <button class="btn ghost" data-back>Back</button>
+        <h2>Join a room</h2>
+      </header>
+      <div class="panel table">
+        <div class="row head"><div>Room</div><div>Host</div><div>Mode</div><div>Players</div><div>Access</div><div></div></div>
+        <div id="room-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="lobby" class="screen">
+    <div class="page">
+      <header class="page-head">
+        <h2 id="lobby-name">Room</h2>
+        <span class="badge" id="lobby-mode"></span>
+        <span class="badge" id="lobby-vis"></span>
+      </header>
+      <div class="teams">
+        <div class="panel team blue"><h3>BLUE TEAM <em id="cnt-blue">0/4</em></h3><ul id="list-blue"></ul></div>
+        <div class="vs">VS</div>
+        <div class="panel team red"><h3>RED TEAM <em id="cnt-red">0/4</em></h3><ul id="list-red"></ul></div>
+      </div>
+      <footer class="lobby-actions">
+        <button class="btn danger" id="btn-leave">Leave room</button>
+        <span id="lobby-hint" class="hint"></span>
+        <button class="btn primary big" id="btn-start">START MATCH</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen">
+    <div id="hud">
+      <div id="topbar">
+        <div class="tscore blue"><b id="sc-blue">0</b><span class="pips" id="al-blue"></span></div>
+        <div class="tmid"><div id="h-round">ROUND 1/5</div><div id="h-timer">0:00</div></div>
+        <div class="tscore red"><b id="sc-red">0</b><span class="pips" id="al-red"></span></div>
+      </div>
+      <div id="killfeed"></div>
+      <div id="crosshair"><i></i><i></i><i></i><i></i></div>
+      <div id="hitmark"></div>
+      <div id="damage"></div>
+      <div id="announce"></div>
+      <div id="sub-announce"></div>
+      <div id="spec"></div>
+      <div id="vitals"><div id="hpbar"><i></i></div><b id="hp">100</b><span>HP</span></div>
+      <div id="ammo"><b id="mag">30</b><span>/ <i id="reserve">120</i></span><em id="reloadtxt"></em></div>
+      <div id="scoreboard"></div>
+    </div>
+    <div id="pause" class="overlay">
+      <div class="panel dialog">
+        <h2 id="pause-title">Paused</h2>
+        <p id="pause-sub">The match keeps running while you are paused.</p>
+        <label class="slider">Mouse sensitivity <input type="range" id="sens" min="0.3" max="3" step="0.1"></label>
+        <label class="slider">Volume <input type="range" id="vol" min="0" max="1" step="0.05"></label>
+        <div class="dialog-actions">
+          <button class="btn primary" id="btn-resume">Resume</button>
+          <button class="btn danger" id="btn-leave-game">Leave match</button>
+        </div>
+      </div>
+    </div>
+    <div id="final" class="overlay">
+      <div class="panel dialog wide">
+        <h2 id="final-title"></h2>
+        <div id="final-score"></div>
+        <div id="final-table"></div>
+        <p class="hint" id="final-hint"></p>
+        <div class="dialog-actions"><button class="btn danger" id="btn-leave-final">Leave room</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- CREATE ROOM MODAL -->
+<div class="modal" id="m-create">
+  <form class="panel dialog" id="f-create" autocomplete="off">
+    <h2>Create room</h2>
+    <label for="c-name">Room name</label>
+    <input id="c-name" maxlength="24" placeholder="Night shift">
+    <label>Game mode</label>
+    <div class="seg" data-seg="mode"><button type="button" data-val="4" class="on">4v4</button><button type="button" data-val="6">6v6</button></div>
+    <label>Visibility</label>
+    <div class="seg" data-seg="vis"><button type="button" data-val="public" class="on">PUBLIC</button><button type="button" data-val="private">PRIVATE</button></div>
+    <div id="pw-wrap" hidden>
+      <label for="c-pw">Room password</label>
+      <input id="c-pw" type="password" maxlength="32" placeholder="3-32 characters">
+    </div>
+    <p class="error" id="c-err"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" data-close>Cancel</button>
+      <button type="submit" class="btn primary">CREATE</button>
+    </div>
+  </form>
+</div>
+
+<!-- PASSWORD MODAL -->
+<div class="modal" id="m-pass">
+  <form class="panel dialog" id="f-pass" autocomplete="off">
+    <h2>Private room</h2>
+    <p id="p-room" class="hint"></p>
+    <label for="p-pw">Password</label>
+    <input id="p-pw" type="password" maxlength="64">
+    <p class="error" id="p-err"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" data-close>Cancel</button>
+      <button type="submit" class="btn primary">JOIN</button>
+    </div>
+  </form>
+</div>
+
+<script src="/shared/map.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>
